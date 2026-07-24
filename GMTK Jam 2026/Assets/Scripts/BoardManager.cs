@@ -99,6 +99,17 @@ public class BoardManager : Singleton<BoardManager>
         CreateLevel(levelIndex);
     }
 
+    public void RefreshLevel()
+    {
+        StopAllCoroutines(); 
+        _isPlaying = false;
+        for (int i = 0; i < TimeBundles.Count; i++)
+        {
+            TimeBundles[i].Refresh(); 
+        }
+        OnLevelReset?.Invoke(); 
+    }
+
     public void CreateLevel(int index)
     {
 #if UNITY_EDITOR
@@ -158,7 +169,7 @@ public class BoardManager : Singleton<BoardManager>
                     TimeBundles.Add(tb);
                     int.TryParse(square.Element.Substring(1), out int timeValue);
                     int priority = "roygbiv".IndexOf(square.Element[0]);
-                    tb.BundleData = new TimeBundleData(timeValue, priority, square.GridPosition);
+                    tb.BundleData = new TimeBundleData(timeValue, priority, square);
                     square.Bundles.Add(tb);
                 }
 

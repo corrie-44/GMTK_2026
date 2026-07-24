@@ -61,6 +61,6 @@ MonoBehaviour:
     label: 
     sheetId: 
     assetReference: {fileID: 4900000, guid: 9dbeceb601a49724a8fbd236f2c18e91, type: 3}
-  autoRefresh: 1
+  autoRefresh: 0
   refreshInterval: 120
   requestTimeoutSeconds: 30

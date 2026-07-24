@@ -10,11 +10,29 @@ public class TimeBundleData
     public int Priority;
     public Vector2Int GridPosition;
     
-    public TimeBundleData(float time, int priority, Vector2Int gridPosition)
+
+    private float startTime;
+    private int startPriority;
+    private Vector2Int startPosition;
+    public GridSquare StartSquare;
+
+    public TimeBundleData(float time, int priority, GridSquare startSquare)
     {
         Time = time;
         Priority = priority;
-        GridPosition = gridPosition; 
+        GridPosition = startSquare.GridPosition;
+        
+        StartSquare = startSquare;
+        startTime = Time;
+        startPriority = Priority;
+        startPosition = GridPosition;
+    }
+
+    public void Reset()
+    {
+        Time = startTime;
+        Priority = startPriority;
+        GridPosition = StartSquare.GridPosition; 
     }
 }
 
@@ -35,7 +53,7 @@ public class TimeBundle : MonoBehaviour
 
     public List<Color> priorityColors = new();
 
-    public bool Alive => BundleData.Time > 0; 
+    public bool Alive => BundleData.Time > 0;
 
     private void Start()
     {
@@ -147,5 +165,15 @@ public class TimeBundle : MonoBehaviour
     public void Eat()
     {
         eatFeedback.PlayFeedbacks(); 
+    }
+
+    public void Refresh()
+    {
+        BundleData.Reset();
+        this.transform.position = BoardManager.Instance.Board.GridToWorldPosition(BundleData.GridPosition); 
+        UpdateTime();
+        visual.SetActive(true);
+        BundleData.StartSquare.Bundles.Clear();
+        BundleData.StartSquare.Bundles.Add(this);
     }
 }
