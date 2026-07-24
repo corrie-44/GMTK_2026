@@ -103,6 +103,12 @@ public class BoardManager : Singleton<BoardManager>
     {
         StopAllCoroutines(); 
         _isPlaying = false;
+
+        foreach(GridSquare square in Board.Cells.Values)
+        {
+            square.Bundles.Clear(); 
+        }
+
         for (int i = 0; i < TimeBundles.Count; i++)
         {
             TimeBundles[i].Refresh(); 
@@ -193,6 +199,16 @@ public class BoardManager : Singleton<BoardManager>
                     if(square.Element.Substring(1,1) == "g")
                     {
                         square.SetType(GridSquareType.GATE);
+                    }
+
+                    if(square.Element.Substring(1,1) == "w")
+                    {
+                        square.SetType(GridSquareType.WALL);
+                    }
+
+                    if (square.Element.Substring(1, 1) == "b")
+                    {
+                        square.SetType(GridSquareType.BUTTON);
                     }
                 }
             }
@@ -416,7 +432,8 @@ public class BoardManager : Singleton<BoardManager>
                 }
 
                 MergeCheck();
-                SplitterCheck(); 
+                SplitterCheck();
+                ButtonCheck(); 
 
                 timer = 0;
                 index++; 
@@ -471,6 +488,29 @@ public class BoardManager : Singleton<BoardManager>
                         otherSquare.bundle.Eat();
                         otherSquare.bundle.SetTime(avg);
                     }
+                }
+            }
+        }
+    }
+
+    void ButtonCheck()
+    {
+        List<GridSquare> buttonSquares = Board.Cells.Values.Where(s => s.SquareType == GridSquareType.BUTTON).ToList();
+        List<GridSquare> wallSquares = Board.Cells.Values.Where(s => s.SquareType == GridSquareType.WALL).ToList();
+        foreach(GridSquare button in buttonSquares)
+        {
+            if(button.bundle != null)
+            {
+                foreach(GridSquare wall in wallSquares)
+                {
+                    if (button.ButtonID == wall.WallID) wall.ToggleWall(false);
+                }
+            }
+            else
+            {
+                foreach (GridSquare wall in wallSquares)
+                {
+                    if (button.ButtonID == wall.WallID) wall.ToggleWall(true);
                 }
             }
         }

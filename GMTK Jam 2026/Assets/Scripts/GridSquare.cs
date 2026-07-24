@@ -12,9 +12,18 @@ public enum GridSquareType
     GATE,
     SPLITTER,
     COLORCHANGER,
-    STRAYTIME
+    STRAYTIME,
+    WALL,
+    BUTTON,
 }
-
+public enum GateType
+{
+    EQUAL,
+    NEQUAL,
+    LESS,
+    GREATER,
+    COLOR,
+}
 public class GridSquare
 {
     private Vector2Int _gridPosition;
@@ -37,15 +46,12 @@ public class GridSquare
     public int GoalValue = -1;
     public Vector2Int DiodeDirection = Vector2Int.zero;
     public int SplitterID = -1;
-    GateType gateType = GateType.EQUAL;
+    public GateType gateType = GateType.EQUAL;
     public float GateValue = -1; 
-    enum GateType
-    {
-        EQUAL,
-        NEQUAL,
-        LESS,
-        GREATER,
-    }
+    
+    public int WallID = -1;
+    public bool WallActive = false; 
+    public int ButtonID = -1; 
 
     TimeBundle GetBundle()
     {
@@ -100,29 +106,49 @@ public class GridSquare
             else if (equalityString == "!") gateType = GateType.NEQUAL;
             else if (equalityString == "<") gateType = GateType.LESS;
             else if (equalityString == ">") gateType = GateType.GREATER;
+            else if (equalityString == "c") gateType = GateType.COLOR; 
             string gateValueString = Element.Substring(3, Element.Length - 3);
-            float.TryParse(gateValueString, out GateValue);
+            if(float.TryParse(gateValueString, out GateValue)){}
+            else
+            {
+                GateValue = "roygbiv".IndexOf(gateValueString);
+            }
+        }
+
+        if(type == GridSquareType.WALL)
+        {
+            string wallIDString = Element.Substring(2, 1);
+            int.TryParse(wallIDString, out WallID);
+        }
+
+        if (type == GridSquareType.BUTTON)
+        {
+            string buttonIDstring = Element.Substring(2, 1);
+            int.TryParse(buttonIDstring, out ButtonID);
         }
 
         OnSquareUpdated?.Invoke(this);
     }
 
-    public bool EvaluateGate(float input)
+    public bool EvaluateGate(TimeBundleData data)
     {
         bool result; 
         switch (gateType)
         {
             case GateType.EQUAL:
-                result = input == GateValue;
+                result = data.Time == GateValue;
                 break; 
             case GateType.NEQUAL:
-                result = input != GateValue;
+                result = data.Time != GateValue;
                 break;
             case GateType.LESS:
-                result = input < GateValue;
+                result = data.Time < GateValue;
                 break;
             case GateType.GREATER:
-                result = input > GateValue;
+                result = data.Time > GateValue;
+                break;
+            case GateType.COLOR:
+                result = data.Priority == GateValue;
                 break;
             default:
                 result = false;
@@ -130,5 +156,11 @@ public class GridSquare
         }
         //if (!result) Visual.GateBump(); 
         return result;
+    }
+
+    public void ToggleWall( bool toggle)
+    {
+        WallActive = toggle;
+        Visual.ToggleWall(toggle);
     }
 }

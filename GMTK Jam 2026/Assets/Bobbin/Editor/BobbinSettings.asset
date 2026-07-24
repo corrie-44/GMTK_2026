@@ -33,14 +33,14 @@ MonoBehaviour:
     initUrl: https://docs.google.com/spreadsheets/d/1TRSMRwr6V_CCrmjGE9m_c3Nwua9a4Cu5vmQC9Sq5YxU/edit?usp=sharing
     url: https://docs.google.com/spreadsheets/d/1TRSMRwr6V_CCrmjGE9m_c3Nwua9a4Cu5vmQC9Sq5YxU/edit?usp=sharing
     filePath: Assets/Level Data/Debug Lvels.csv
-    lastFileHash: dc7b22be5e8fed7e42ddcbe5c511f40f
+    lastFileHash: fe69dc9fbbc63872b1f0b38c84ae503a
     label: 
     sheetId: '#gid=1902804661'
     assetReference: {fileID: 4900000, guid: 875432268cd33084bb37d5fc920f7f9d, type: 3}
   - m_ID: 13
     m_Name: Google Docs Example
     m_Depth: 0
-    enabled: 1
+    enabled: 0
     fileType: 0
     initUrl: https://docs.google.com/document/d/16qV96pKt5sQp49fxx0Y_RHcSb2makAAOBHGxwa__0XU/edit
     url: https://docs.google.com/document/d/16qV96pKt5sQp49fxx0Y_RHcSb2makAAOBHGxwa__0XU/edit
@@ -52,7 +52,7 @@ MonoBehaviour:
   - m_ID: 9
     m_Name: Google Sheets Example
     m_Depth: 0
-    enabled: 1
+    enabled: 0
     fileType: 1
     initUrl: https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit
     url: https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit

@@ -53,17 +53,19 @@ public class TimeBundle : MonoBehaviour
     public GameObject visual;
     public MMF_Player eatFeedback; 
 
-    public List<Color> priorityColors = new();
+    //public List<Color> priorityColors = new();
+    //public PaletteSO ColorPalette; 
 
     public bool Alive => BundleData.Time > 0;
 
     private void Start()
     {
         timeDisplayText.text = BundleData.Time.ToString();
-        Image.color = priorityColors[BundleData.Priority];
-        rend.material.color = priorityColors[BundleData.Priority];
-        lineRend.startColor = priorityColors[BundleData.Priority];
-        lineRend.endColor = priorityColors[BundleData.Priority];
+        PaletteSO palette = GameManager.Instance.Palette; 
+        Image.color = palette.Colors[BundleData.Priority];
+        rend.material.color = palette.Colors[BundleData.Priority];
+        lineRend.startColor = palette.Colors[BundleData.Priority];
+        lineRend.endColor = palette.Colors[BundleData.Priority];
         lineRend.gameObject.SetActive(false);
         //lineRend.material.SetFloat("_Offset", BundleData.Priority);
     }
@@ -154,7 +156,9 @@ public class TimeBundle : MonoBehaviour
         if(next != null)
         {
             if(next.Square.SquareType == GridSquareType.GATE)
-                canProgress = next.Square.EvaluateGate(BundleData.Time);
+                canProgress = next.Square.EvaluateGate(BundleData);
+            if (next.Square.SquareType == GridSquareType.WALL)
+                if(next.Square.WallActive) canProgress = false; 
         }
         return canProgress; 
     }

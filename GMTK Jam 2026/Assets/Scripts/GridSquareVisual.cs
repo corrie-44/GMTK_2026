@@ -6,7 +6,7 @@ public class GridSquareVisual : MonoBehaviour
 {
     private GridSquare _gridSqaure;
     public GridSquare GridSquare => _gridSqaure;
-
+    //[SerializeField] PaletteSO ColorPalette; 
     [SerializeField] GameObject hoverVisual;
     [SerializeField] private TMP_Text goalText;
     [SerializeField] private GameObject goalParent;
@@ -16,7 +16,9 @@ public class GridSquareVisual : MonoBehaviour
     [SerializeField] private TMP_Text gateText; 
     [SerializeField] private MMF_Player diodeFeedbacks;
     [SerializeField] private MMF_Player gateFeedbacks;
-
+    [SerializeField] private GameObject wallVisual;
+    [SerializeField] private GameObject buttonVisual;
+    
     public void Init(GridSquare gridSquare)
     {
         _gridSqaure = gridSquare;
@@ -26,6 +28,8 @@ public class GridSquareVisual : MonoBehaviour
         diodeVisual.gameObject.SetActive(false);
         splitterVisual.SetActive(false);
         gateObject.SetActive(false);
+        wallVisual.SetActive(false);
+        buttonVisual.SetActive(false);
     }
 
 
@@ -56,6 +60,17 @@ public class GridSquareVisual : MonoBehaviour
         {
             gateObject.SetActive(true);
             gateText.text = square.Element.Substring(2, square.Element.Length - 2);
+            if (square.gateType == GateType.COLOR) gateText.color = GameManager.Instance.Palette.Colors[(int)square.GateValue];
+        }
+
+        if(GridSquare.SquareType == GridSquareType.WALL)
+        {
+            wallVisual.SetActive(true);
+        }
+
+        if(GridSquare.SquareType == GridSquareType.BUTTON)
+        {
+            buttonVisual.SetActive(true);
         }
     }
 
@@ -72,5 +87,10 @@ public class GridSquareVisual : MonoBehaviour
     public void GateBump()
     {
         gateFeedbacks.PlayFeedbacks(); 
+    }
+
+    public void ToggleWall(bool toggle)
+    {
+        wallVisual.SetActive(toggle);
     }
 }

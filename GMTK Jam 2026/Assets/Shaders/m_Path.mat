@@ -38,8 +38,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Float: 3.12
+    - _Float_1: 1.41
+    - _Offset: 0
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _ScrollSpeed: -0.5
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
