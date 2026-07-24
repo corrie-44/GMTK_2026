@@ -119,6 +119,7 @@ public class GridSquare
         {
             string wallIDString = Element.Substring(2, 1);
             int.TryParse(wallIDString, out WallID);
+            WallActive = true; 
         }
 
         if (type == GridSquareType.BUTTON)

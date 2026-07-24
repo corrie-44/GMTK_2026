@@ -2716,7 +2716,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5d92879c0ce5b4469dbf9f3e2b61c72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ColorPalette: {fileID: 11400000, guid: e6e4f3893b8aba140bde157a05831f57, type: 2}
   hoverVisual: {fileID: 551059409087489226}
   goalText: {fileID: 8893990642250865670}
   goalParent: {fileID: 1199756717290986073}

@@ -67,6 +67,7 @@ public class TimeBundle : MonoBehaviour
         lineRend.startColor = palette.Colors[BundleData.Priority];
         lineRend.endColor = palette.Colors[BundleData.Priority];
         lineRend.gameObject.SetActive(false);
+        //Refresh(); 
         //lineRend.material.SetFloat("_Offset", BundleData.Priority);
     }
 
@@ -84,15 +85,18 @@ public class TimeBundle : MonoBehaviour
         lineRend.gameObject.SetActive(true);
         lineRend.positionCount = pathInfo.Nodes.Count;
         var foo = pathInfo.Nodes.ToArray();
+        Vector3[] positions = new Vector3[foo.Length];
         for (int i = 0; i < foo.Length; i++)
         {
-            float offsetAmt = (float)BoardManager.Instance.TimeBundles.IndexOf(this) / ((float)BoardManager.Instance.TimeBundles.Count - 1);
+            float offsetAmt = (float)BoardManager.Instance.TimeBundles.IndexOf(this) / (Mathf.Max(((float)BoardManager.Instance.TimeBundles.Count - 1),1));
             float t = Mathf.Lerp(-1, 1, offsetAmt);
             Vector3 offsetVector = (Vector3.forward + Vector3.right).normalized * t * 0.1f;
             Vector3 upVector = Vector3.up * 0.1f * (BundleData.Priority+1) / 7f; 
             Vector3 pos = BoardManager.Instance.Board.GridToWorldPosition(foo[i].Square.GridPosition) + upVector + offsetVector;
-            lineRend.SetPosition(i, pos);
+            //lineRend.SetPosition(i, pos);
+            positions[i] = pos; 
         }
+        lineRend.SetPositions(positions);
     }
 
     public void Move()
@@ -152,10 +156,11 @@ public class TimeBundle : MonoBehaviour
         bool canProgress = true;
         if (pathInfo == null || pathInfo.Nodes.Count == 0) return true; 
         PathNode node = pathInfo.Nodes.Find(n => n.Square.GridPosition == BundleData.GridPosition);
+        
         PathNode next = node.To; 
         if(next != null)
         {
-            if(next.Square.SquareType == GridSquareType.GATE)
+            if (next.Square.SquareType == GridSquareType.GATE)
                 canProgress = next.Square.EvaluateGate(BundleData);
             if (next.Square.SquareType == GridSquareType.WALL)
                 if(next.Square.WallActive) canProgress = false; 

@@ -214,7 +214,8 @@ public class BoardManager : Singleton<BoardManager>
             }
         }
 
-        OnLevelReset?.Invoke(); 
+        RefreshLevel(); 
+        //OnLevelReset?.Invoke(); 
     }
 
     public void ResetCurrentLevel()
@@ -229,6 +230,15 @@ public class BoardManager : Singleton<BoardManager>
         _activeLevelIndex = _activeLevelIndex + 1;
         _activeLevelIndex = Mathf.Min(_activeLevelIndex, _levels.Count - 1);
         if (_activeLevelIndex >= _levels.Count) return; 
+        CreateLevel(_activeLevelIndex);
+    }
+
+    public void PreviousLevel()
+    {
+        StopAllCoroutines();
+        _activeLevelIndex = _activeLevelIndex - 1;
+        _activeLevelIndex = Mathf.Max(_activeLevelIndex, 0);
+        //if (_activeLevelIndex < _levels.Count) return;
         CreateLevel(_activeLevelIndex);
     }
 
@@ -387,9 +397,8 @@ public class BoardManager : Singleton<BoardManager>
         int outcome = 0; 
         while (outcome == 0)
         {
-            outcome = GameStatus();
-
-            switch (outcome)
+            //outcome = GameStatus();
+            /*switch (outcome)
             {
                 case 0:
                     break;
@@ -399,24 +408,23 @@ public class BoardManager : Singleton<BoardManager>
                     yield break;
                 case -1:
                     Debug.Log("LOST");
-                    ResetCurrentLevel();
+                    RefreshLevel();
                     yield break;  
                 default:
                     break;
             }
+            */
+
 
             
 
             foreach (TimeBundle tb in TimeBundles)
             {
-                
-                if (!tb.Alive) continue;
-                timer += Time.deltaTime;
                 yield return null;
+                timer += Time.deltaTime;
                 //if (!tb.CanMoveToNextNode()) continue; 
-                tb.MovePath(moveCurve.Evaluate(timer / moveTime));
-                
-                
+                if (tb.Alive)
+                    tb.MovePath(moveCurve.Evaluate(timer / moveTime));
             }
 
             if(timer > moveTime)
@@ -427,13 +435,40 @@ public class BoardManager : Singleton<BoardManager>
                     {
                         //if(tb.CanMoveToNextNode())
                             tb.UpdateGridPosition();
-                        tb.AddTime(-1);
+                        //tb.AddTime(-1);
                     }
                 }
 
                 MergeCheck();
                 SplitterCheck();
-                ButtonCheck(); 
+                ButtonCheck();
+
+                outcome = GameStatus();
+                switch (outcome)
+                {
+                    case 0:
+                        break;
+                    case 1:
+                        Debug.Log("WINNER");
+                        LevelBeaten();
+                        yield break;
+                    case -1:
+                        Debug.Log("LOST");
+                        RefreshLevel();
+                        yield break;
+                    default:
+                        break;
+                }
+
+                foreach (TimeBundle tb in TimeBundles)
+                {
+                    if (tb.Alive)
+                    {
+                        //if(tb.CanMoveToNextNode())
+                        //tb.UpdateGridPosition();
+                        tb.AddTime(-1);
+                    }
+                }
 
                 timer = 0;
                 index++; 
@@ -455,8 +490,9 @@ public class BoardManager : Singleton<BoardManager>
                     if (t == activeBundle) continue; 
                     if(t.BundleData.Priority > max)
                     {
+                        //Debug.Log("here + " + t.BundleData.Time);
                         activeBundle.Eat(); 
-                        activeBundle.AddTime(t.BundleData.Time);
+                        activeBundle.AddTime(t.BundleData.Time + 1); //+1 to offset losing time, it feels wierd if 2 and 3 appear to merge to make 4
                         t.AddTime(-t.BundleData.Time);
                     }
                 }
