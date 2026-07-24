@@ -388,12 +388,19 @@ public class BoardManager : Singleton<BoardManager>
                 default:
                     break;
             }
+
+            
+
             foreach (TimeBundle tb in TimeBundles)
             {
-                if (!tb.Alive) continue; 
-                tb.MovePath(index, moveCurve.Evaluate(timer / moveTime));
+                
+                if (!tb.Alive) continue;
                 timer += Time.deltaTime;
                 yield return null;
+                //if (!tb.CanMoveToNextNode()) continue; 
+                tb.MovePath(moveCurve.Evaluate(timer / moveTime));
+                
+                
             }
 
             if(timer > moveTime)
@@ -402,7 +409,8 @@ public class BoardManager : Singleton<BoardManager>
                 {
                     if (tb.Alive)
                     {
-                        tb.UpdateGridPosition(index);
+                        //if(tb.CanMoveToNextNode())
+                            tb.UpdateGridPosition();
                         tb.AddTime(-1);
                     }
                 }

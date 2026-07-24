@@ -11,8 +11,11 @@ public class GridSquareVisual : MonoBehaviour
     [SerializeField] private TMP_Text goalText;
     [SerializeField] private GameObject goalParent;
     [SerializeField] private Transform diodeVisual;
-    [SerializeField] private GameObject splitterVisual; 
-    [SerializeField] private MMF_Player diodeFeedbacks; 
+    [SerializeField] private GameObject splitterVisual;
+    [SerializeField] private GameObject gateObject;
+    [SerializeField] private TMP_Text gateText; 
+    [SerializeField] private MMF_Player diodeFeedbacks;
+    [SerializeField] private MMF_Player gateFeedbacks;
 
     public void Init(GridSquare gridSquare)
     {
@@ -22,6 +25,7 @@ public class GridSquareVisual : MonoBehaviour
         goalParent.SetActive(false);
         diodeVisual.gameObject.SetActive(false);
         splitterVisual.SetActive(false);
+        gateObject.SetActive(false);
     }
 
 
@@ -47,6 +51,12 @@ public class GridSquareVisual : MonoBehaviour
         {
             splitterVisual.SetActive(true);
         }
+
+        if(GridSquare.SquareType == GridSquareType.GATE)
+        {
+            gateObject.SetActive(true);
+            gateText.text = square.Element.Substring(2, square.Element.Length - 2);
+        }
     }
 
     public void SetHover(bool hover)
@@ -57,5 +67,10 @@ public class GridSquareVisual : MonoBehaviour
     public void DiodeBump()
     {
         diodeFeedbacks.PlayFeedbacks(); 
+    }
+
+    public void GateBump()
+    {
+        gateFeedbacks.PlayFeedbacks(); 
     }
 }

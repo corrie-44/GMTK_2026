@@ -36,7 +36,16 @@ public class GridSquare
     public string Element;
     public int GoalValue = -1;
     public Vector2Int DiodeDirection = Vector2Int.zero;
-    public int SplitterID = -1; 
+    public int SplitterID = -1;
+    GateType gateType = GateType.EQUAL;
+    public float GateValue = -1; 
+    enum GateType
+    {
+        EQUAL,
+        NEQUAL,
+        LESS,
+        GREATER,
+    }
 
     TimeBundle GetBundle()
     {
@@ -84,6 +93,42 @@ public class GridSquare
             int.TryParse(splitterIDstring, out SplitterID);
         }
 
+        if(type == GridSquareType.GATE)
+        {
+            string equalityString = Element.Substring(2, 1);
+            if (equalityString == "=") gateType = GateType.EQUAL;
+            else if (equalityString == "!") gateType = GateType.NEQUAL;
+            else if (equalityString == "<") gateType = GateType.LESS;
+            else if (equalityString == ">") gateType = GateType.GREATER;
+            string gateValueString = Element.Substring(3, Element.Length - 3);
+            float.TryParse(gateValueString, out GateValue);
+        }
+
         OnSquareUpdated?.Invoke(this);
+    }
+
+    public bool EvaluateGate(float input)
+    {
+        bool result; 
+        switch (gateType)
+        {
+            case GateType.EQUAL:
+                result = input == GateValue;
+                break; 
+            case GateType.NEQUAL:
+                result = input != GateValue;
+                break;
+            case GateType.LESS:
+                result = input < GateValue;
+                break;
+            case GateType.GREATER:
+                result = input > GateValue;
+                break;
+            default:
+                result = false;
+                break;
+        }
+        //if (!result) Visual.GateBump(); 
+        return result;
     }
 }

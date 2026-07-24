@@ -9,7 +9,7 @@ public class TimeBundleData
     public float Time;
     public int Priority;
     public Vector2Int GridPosition;
-    
+    public int PathIndex; 
 
     private float startTime;
     private int startPriority;
@@ -21,6 +21,7 @@ public class TimeBundleData
         Time = time;
         Priority = priority;
         GridPosition = startSquare.GridPosition;
+        PathIndex = 0; 
         
         StartSquare = startSquare;
         startTime = Time;
@@ -30,6 +31,7 @@ public class TimeBundleData
 
     public void Reset()
     {
+        PathIndex = 0; 
         Time = startTime;
         Priority = startPriority;
         GridPosition = StartSquare.GridPosition; 
@@ -120,24 +122,41 @@ public class TimeBundle : MonoBehaviour
         }
     }
 
-    public void MovePath(int i, float t)
+    public void MovePath(float t)
     {
         if (pathInfo == null || pathInfo.Nodes.Count == 0) return; 
-        if (i >= pathInfo.Nodes.Count - 1) return;
-        Vector3 start = pathInfo.Nodes[i].Square.Visual.transform.position;
-        Vector3 end = pathInfo.Nodes[i + 1].Square.Visual.transform.position;
+        if (BundleData.PathIndex >= pathInfo.Nodes.Count - 1) return;
+        if (CanMoveToNextNode() == false) return;
+        Vector3 start = pathInfo.Nodes[BundleData.PathIndex].Square.Visual.transform.position;
+        Vector3 end = pathInfo.Nodes[BundleData.PathIndex + 1].Square.Visual.transform.position;
         transform.position = Vector3.Lerp(start, end, t);
     }
 
-    public void UpdateGridPosition(int i)
+    public void UpdateGridPosition()
     {
         if (pathInfo == null || pathInfo.Nodes.Count == 0) return;
-        if (i >= pathInfo.Nodes.Count - 1) return;
-        pathInfo.Nodes[i].Square.Bundles.Remove(this);
-        pathInfo.Nodes[i + 1].Square.Bundles.Add(this);
+        if (BundleData.PathIndex >= pathInfo.Nodes.Count - 1) return;
+        if (CanMoveToNextNode() == false) return; 
+        pathInfo.Nodes[BundleData.PathIndex].Square.Bundles.Remove(this);
+        pathInfo.Nodes[BundleData.PathIndex + 1].Square.Bundles.Add(this);
         //pathInfo.Nodes[i].bundle = null;
         //pathInfo.Nodes[i + 1].bundle = this;
-        BundleData.GridPosition = pathInfo.Nodes[i + 1].Square.GridPosition; 
+        BundleData.GridPosition = pathInfo.Nodes[BundleData.PathIndex + 1].Square.GridPosition;
+        BundleData.PathIndex++;
+    }
+
+    public bool CanMoveToNextNode()
+    {
+        bool canProgress = true;
+        if (pathInfo == null || pathInfo.Nodes.Count == 0) return true; 
+        PathNode node = pathInfo.Nodes.Find(n => n.Square.GridPosition == BundleData.GridPosition);
+        PathNode next = node.To; 
+        if(next != null)
+        {
+            if(next.Square.SquareType == GridSquareType.GATE)
+                canProgress = next.Square.EvaluateGate(BundleData.Time);
+        }
+        return canProgress; 
     }
 
     public void SetTime(float time)
