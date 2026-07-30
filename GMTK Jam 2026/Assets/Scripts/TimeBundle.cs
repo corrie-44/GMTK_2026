@@ -56,7 +56,7 @@ public class TimeBundle : MonoBehaviour
     //public List<Color> priorityColors = new();
     //public PaletteSO ColorPalette; 
 
-    public bool Alive => BundleData.Time > 0;
+    public bool Alive => true;
 
     private void Start()
     {
@@ -186,7 +186,7 @@ public class TimeBundle : MonoBehaviour
         timeDisplayText.text = BundleData.Time.ToString(); 
         if(BundleData.Time <= 0)
         {
-            visual.SetActive(false);
+            //visual.SetActive(false);
         }
     }
 

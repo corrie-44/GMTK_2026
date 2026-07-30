@@ -15,6 +15,7 @@ public enum GridSquareType
     STRAYTIME,
     WALL,
     BUTTON,
+    FUNC,
 }
 public enum GateType
 {
@@ -23,6 +24,15 @@ public enum GateType
     LESS,
     GREATER,
     COLOR,
+}
+
+public enum FuncType
+{
+    ADD,
+    SUB,
+    MULT,
+    DIV,
+    MOD
 }
 public class GridSquare
 {
@@ -47,8 +57,10 @@ public class GridSquare
     public Vector2Int DiodeDirection = Vector2Int.zero;
     public int SplitterID = -1;
     public GateType gateType = GateType.EQUAL;
-    public float GateValue = -1; 
-    
+    public float GateValue = -1;
+    public FuncType funcType = FuncType.ADD;
+    public float funcValue = -1; 
+
     public int WallID = -1;
     public bool WallActive = false; 
     public int ButtonID = -1; 
@@ -128,6 +140,18 @@ public class GridSquare
             int.TryParse(buttonIDstring, out ButtonID);
         }
 
+        if(type == GridSquareType.FUNC)
+        {
+            string funcString = Element.Substring(2, 1);
+            if (funcString == "+") funcType = FuncType.ADD;
+            else if (funcString == "-") funcType = FuncType.SUB;
+            else if (funcString == "x") funcType = FuncType.MULT;
+            else if (funcString == "/") funcType = FuncType.DIV;
+            else if (funcString == "%") funcType = FuncType.MOD;
+            string funcValueString = Element.Substring(3, Element.Length - 3);
+            if (float.TryParse(funcValueString, out funcValue)) { }
+        }
+
         OnSquareUpdated?.Invoke(this);
     }
 
@@ -157,6 +181,32 @@ public class GridSquare
         }
         //if (!result) Visual.GateBump(); 
         return result;
+    }
+
+    public float Func(float input)
+    {
+        float output = input; 
+        switch (funcType)
+        {
+            case FuncType.ADD:
+                output += funcValue; 
+                break;
+            case FuncType.SUB:
+                output -= funcValue; 
+                break;
+            case FuncType.MULT:
+                output *= funcValue; 
+                break;
+            case FuncType.DIV:
+                output = output / funcValue; 
+                break;
+            case FuncType.MOD:
+                output = output % funcValue; 
+                break;
+            default:
+                break;
+        }
+        return output; 
     }
 
     public void ToggleWall( bool toggle)

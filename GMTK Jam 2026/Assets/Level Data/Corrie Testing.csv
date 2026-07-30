@@ -19,7 +19,7 @@ Hand off to the red gate,,,
 1,1,%gcr,1
 r3,1,1,1
 i7,1,1,g7
-https://cdn.discordapp.com/attachments/1530292458729115709/1530301461462781992/image.png?ex=6a6513cc&is=6a63c24c&hm=ebcda957355a6c09b3bedae38679db9853c204d4c7994395fb08b260bcd1da39&,,,
+https://media.discordapp.net/attachments/1530292458729115709/1530325465292869702/image.png?ex=6a652a26&is=6a63d8a6&hm=0d3e892489ad3bd9b43ae3e2ec12ce245213c5cfa7a837b7c67d70b379860809&=&format=webp&quality=lossless,,,
 ,,,
 ,,,
 ,,,
@@ -54,10 +54,10 @@ LEVEL,,,
 Blank Level,,,
 4,,,
 4,,,
-1,1,1,1
-1,1,1,1
-1,1,1,1
-1,1,1,1
+b0,1,1,*10
+%f+3,1,1,1
+1,1,1,r7
+*5,1,%fx2,1
 ,,,
 ,,,
 ,,,

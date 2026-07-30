@@ -72,6 +72,13 @@ public class GridSquareVisual : MonoBehaviour
         {
             buttonVisual.SetActive(true);
         }
+
+        if (GridSquare.SquareType == GridSquareType.FUNC)
+        {
+            gateObject.SetActive(true);
+            gateText.text = square.Element.Substring(2, square.Element.Length - 2);
+            //if (square.gateType == GateType.COLOR) gateText.color = GameManager.Instance.Palette.Colors[(int)square.GateValue];
+        }
     }
 
     public void SetHover(bool hover)

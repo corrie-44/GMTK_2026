@@ -210,6 +210,11 @@ public class BoardManager : Singleton<BoardManager>
                     {
                         square.SetType(GridSquareType.BUTTON);
                     }
+
+                    if (square.Element.Substring(1, 1) == "f")
+                    {
+                        square.SetType(GridSquareType.FUNC);
+                    }
                 }
             }
         }
@@ -311,9 +316,25 @@ public class BoardManager : Singleton<BoardManager>
         Plane groundPlane = new Plane(Vector3.up, 0);
         groundPlane.Raycast(mouseRay, out float distance);
         Vector3 intersectPoint = mouseRay.origin + mouseRay.direction * distance;
+
         bool valid = Board.Cells.TryGetValue(Board.WorldToGridPosition(intersectPoint), out GridSquare square);
         // GridSquareVisual visual = Board.Cells[Board.WorldToGridPosition(intersectPoint)].Visual;
 
+        //Skip orthoganal square if the mouse is moving at an angle, to allow diagonal dragging
+        if (valid && _hoverSquare != null)
+        {
+            Vector3 delta = _hoverSquare.Visual.transform.position - square.Visual.transform.position;
+            Vector3 mouseDelta = _hoverSquare.Visual.transform.position - intersectPoint;
+            if (Board.GetOrthogonalNeighbours(_hoverSquare).Contains(square))
+            {
+                float dot = Vector3.Dot(delta.normalized, mouseDelta.normalized);
+                if (Mathf.Abs(dot) < 0.9f)
+                {
+                    return;
+                }
+            }
+        }
+        
         if (!valid)
         {
             if (_hoverSquare != null && _hoverSquare.Visual != null)
@@ -321,6 +342,7 @@ public class BoardManager : Singleton<BoardManager>
             _hoverSquare = null; 
             return;
         }
+
         if(square != _hoverSquare)
         {
             if(_hoverSquare != null && _hoverSquare.Visual != null)
@@ -346,7 +368,7 @@ public class BoardManager : Singleton<BoardManager>
 
             
 
-            if (Board.GetOrthogonalNeighbours(_activePath.LastNode.Square).Contains(_hoverSquare))
+            if (Board.GetNeighbours(_activePath.LastNode.Square).Contains(_hoverSquare))
             {
                 //Erase if retracing steps 
                 if(_activePath.Nodes.Count > 1 && _hoverSquare == _activePath.SecondLast.Square)
@@ -372,6 +394,7 @@ public class BoardManager : Singleton<BoardManager>
                         return;
                     }
                 }
+
 
                 _activePath.AddNode(_hoverSquare);
                 _activePath.PathBundle.UpdatePath(_activePath);
@@ -442,6 +465,7 @@ public class BoardManager : Singleton<BoardManager>
                 MergeCheck();
                 SplitterCheck();
                 ButtonCheck();
+                FuncCheck(); 
 
                 outcome = GameStatus();
                 switch (outcome)
@@ -466,7 +490,7 @@ public class BoardManager : Singleton<BoardManager>
                     {
                         //if(tb.CanMoveToNextNode())
                         //tb.UpdateGridPosition();
-                        tb.AddTime(-1);
+                        //tb.AddTime(-1);
                     }
                 }
 
@@ -483,17 +507,34 @@ public class BoardManager : Singleton<BoardManager>
             List<TimeBundle> livingBundles = square.Bundles.Where(tb => tb.Alive).ToList();
             if (livingBundles.Count > 1)
             {
+                bool allSameFrom = true;
+                foreach (TimeBundle t in livingBundles)
+                {
+                    foreach (TimeBundle tother in livingBundles)
+                    {
+                        if (t == tother) continue;
+                        if (t.pathInfo.Nodes[t.BundleData.PathIndex].From != tother.pathInfo.Nodes[t.BundleData.PathIndex].From)
+                            allSameFrom = false; 
+                    }
+                }
+
+                if (allSameFrom) continue; 
+
                 int max = livingBundles.Min(b => b.BundleData.Priority);
                 TimeBundle activeBundle = livingBundles.First(b => b.BundleData.Priority == max);
+                float sum = livingBundles.Sum(t => t.BundleData.Time);
                 foreach(TimeBundle t in livingBundles)
                 {
-                    if (t == activeBundle) continue; 
+                    t.SetTime(Mathf.FloorToInt(sum / livingBundles.Count));
+                    t.Eat(); 
+                    //if (t == activeBundle) continue; 
                     if(t.BundleData.Priority > max)
                     {
                         //Debug.Log("here + " + t.BundleData.Time);
-                        activeBundle.Eat(); 
-                        activeBundle.AddTime(t.BundleData.Time + 1); //+1 to offset losing time, it feels wierd if 2 and 3 appear to merge to make 4
-                        t.AddTime(-t.BundleData.Time);
+                        //activeBundle.Eat(); 
+
+                        //activeBundle.AddTime(t.BundleData.Time + 1); //+1 to offset losing time, it feels wierd if 2 and 3 appear to merge to make 4
+                        //t.AddTime(-t.BundleData.Time);
                     }
                 }
             }
@@ -552,6 +593,19 @@ public class BoardManager : Singleton<BoardManager>
         }
     }
 
+    void FuncCheck()
+    {
+        List<GridSquare> funcSqures = Board.Cells.Values.Where(s => s.SquareType == GridSquareType.FUNC).ToList();
+        foreach (GridSquare f in funcSqures)
+        {
+            foreach(TimeBundle tb in f.Bundles)
+            {
+                tb.Eat(); 
+                tb.SetTime(f.Func(tb.BundleData.Time));
+            }
+        }
+    }
+
     void LevelBeaten()
     {
         _isPlaying = false;
@@ -592,7 +646,10 @@ public class BoardManager : Singleton<BoardManager>
             }
         }
 
-        if (numGoalsSatisfied == numGoalSquares) return 1; 
+        if (numGoalsSatisfied == numGoalSquares) return 1;
+
+        //If everything is at the end of their paths
+        if (TimeBundles.Where(t => t.pathInfo.Nodes[t.BundleData.PathIndex].To == null).Count() == TimeBundles.Count) return -1; 
 
         return status; 
     }
